@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Members — Family Tree{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Family Members</h1>
+    <p class="muted">{{ members|length }} member{{ '' if members|length == 1 else 's' }} in the tree</p>
+  </div>
+  <div class="header-actions">
+    <form method="get" action="{{ url_for('views.list_members') }}" class="search-form">
+      <input
+        type="search"
+        name="q"
+        value="{{ query }}"
+        class="input"
+        placeholder="Search name or birthplace..."
+        aria-label="Search family members"
+      >
+      <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+    <a href="{{ url_for('views.create_member') }}" class="btn btn-primary">+ Add Member</a>
+  </div>
+</div>
+
+{% if members %}
+  <div class="member-grid">
+    {% for member in members %}
+      <a href="{{ url_for('views.member_detail', member_id=member.id) }}" class="member-card">
+        <div class="avatar avatar-md">
+          {% if member.portrait_filename %}
+            <img src="{{ url_for('views.uploaded_file', filename=member.portrait_filename) }}" alt="{{ member.full_name }}">
+          {% else %}
+            <span>{{ member.initials }}</span>
+          {% endif %}
+        </div>
+        <div class="member-card-info">
+          <h3>{{ member.full_name }}</h3>
+          {% if member.maiden_name %}
+            <p class="muted small">née {{ member.maiden_name }}</p>
+          {% endif %}
+          {% if member.lifespan %}
+            <p class="muted small">{{ member.lifespan }}</p>
+          {% endif %}
+          {% if member.birth_place %}
+            <p class="muted small">{{ member.birth_place }}</p>
+          {% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-card">
+    {% if query %}
+      <p>No family members matched "<strong>{{ query }}</strong>".</p>
+      <a href="{{ url_for('views.list_members') }}" class="btn btn-secondary">Clear search</a>
+    {% else %}
+      <p>No family members yet.</p>
+      <a href="{{ url_for('views.create_member') }}" class="btn btn-primary">+ Add First Member</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

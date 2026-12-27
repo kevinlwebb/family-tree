@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit ' ~ member.full_name if member else 'Add Member' }} — Family Tree{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="page-header">
+    <h1>{{ 'Edit ' ~ member.full_name if member else 'Add Family Member' }}</h1>
+    <a href="{{ url_for('views.member_detail', member_id=member.id) if member else url_for('views.list_members') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="first_name">First Name *</label>
+        <input type="text" id="first_name" name="first_name" class="input" required value="{{ member.first_name if member else '' }}">
+      </div>
+      <div class="form-field">
+        <label for="last_name">Last Name *</label>
+        <input type="text" id="last_name" name="last_name" class="input" required value="{{ member.last_name if member else '' }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="maiden_name">Maiden / Birth Surname</label>
+        <input type="text" id="maiden_name" name="maiden_name" class="input" value="{{ member.maiden_name or '' if member else '' }}">
+      </div>
+      <div class="form-field">
+        <label for="birth_place">Birthplace</label>
+        <input type="text" id="birth_place" name="birth_place" class="input" placeholder="e.g., Seattle, Washington" value="{{ member.birth_place or '' if member else '' }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="birth_date">Birth Date</label>
+        <input type="date" id="birth_date" name="birth_date" class="input" value="{{ member.birth_date.isoformat() if member and member.birth_date else '' }}">
+      </div>
+      <div class="form-field">
+        <label for="death_date">Death Date</label>
+        <input type="date" id="death_date" name="death_date" class="input" value="{{ member.death_date.isoformat() if member and member.death_date else '' }}">
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="portrait">Portrait Photo {{ '(replaces current portrait)' if member and member.portrait_filename else '(optional)' }}</label>
+      <input type="file" id="portrait" name="portrait" accept="image/*" class="input">
+    </div>
+
+    <div class="form-field">
+      <label for="bio">Biography</label>
+      <textarea id="bio" name="bio" rows="4" class="input" placeholder="Notes, stories, or milestones...">{{ member.bio or '' if member else '' }}</textarea>
+    </div>
+
+    {% if not member and all_members %}
+      <hr class="divider">
+      <h3>Initial Relationships (Optional)</h3>
+      <div class="form-row form-row-3">
+        <div class="form-field">
+          <label for="parent_id">Parent</label>
+          <select id="parent_id" name="parent_id" class="input">
+            <option value="">None</option>
+            {% for m in all_members %}
+              <option value="{{ m.id }}" {% if preselect_parent_id == m.id %}selected{% endif %}>{{ m.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="partner_id">Partner / Spouse</label>
+          <select id="partner_id" name="partner_id" class="input">
+            <option value="">None</option>
+            {% for m in all_members %}
+              <option value="{{ m.id }}" {% if preselect_partner_id == m.id %}selected{% endif %}>{{ m.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="child_id">Child</label>
+          <select id="child_id" name="child_id" class="input">
+            <option value="">None</option>
+            {% for m in all_members %}
+              <option value="{{ m.id }}" {% if preselect_child_id == m.id %}selected{% endif %}>{{ m.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ 'Save Changes' if member else 'Create Member' }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

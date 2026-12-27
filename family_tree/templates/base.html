@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Family Tree{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="{{ url_for('views.index') }}">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="5" r="2.5"></circle>
+          <circle cx="6" cy="18" r="2.5"></circle>
+          <circle cx="18" cy="18" r="2.5"></circle>
+          <path d="M12 7.5V12M12 12H6v3.5M12 12h6v3.5"></path>
+        </svg>
+        <span>Family Tree</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="{{ url_for('views.index') }}" class="nav-link {% if request.endpoint == 'views.index' %}active{% endif %}">Tree View</a>
+        <a href="{{ url_for('views.list_members') }}" class="nav-link {% if request.endpoint == 'views.list_members' %}active{% endif %}">Members</a>
+        <a href="{{ url_for('views.create_member') }}" class="btn btn-primary btn-sm">+ Add Member</a>
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="{% block main_class %}container{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

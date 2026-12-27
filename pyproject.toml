@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "family-tree"
+version = "0.1.0"
+description = "A modern, zero-config Flask starter template for building an interactive family tree web application."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "Flask>=3.0,<4.0",
+    "Flask-SQLAlchemy>=3.1,<4.0",
+    "Flask-Migrate>=4.0,<5.0",
+    "Flask-WTF>=1.2,<2.0",
+    "Pillow>=10.0,<13.0",
+    "python-dotenv>=1.0,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<10.0",
+    "ruff>=0.6",
+]
+prod = [
+    "gunicorn>=22.0,<24.0",
+    "psycopg[binary]>=3.1,<4.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["family_tree*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

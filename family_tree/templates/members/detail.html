@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}{{ member.full_name }} — Family Tree{% endblock %}
+
+{% block content %}
+<div class="profile-header card">
+  <div class="profile-identity">
+    <div class="avatar avatar-lg">
+      {% if member.portrait_filename %}
+        <img src="{{ url_for('views.uploaded_file', filename=member.portrait_filename) }}" alt="{{ member.full_name }}">
+      {% else %}
+        <span>{{ member.initials }}</span>
+      {% endif %}
+    </div>
+    <div>
+      <h1>{{ member.display_name }}</h1>
+      <div class="profile-meta">
+        {% if member.lifespan %}<span>{{ member.lifespan }}</span>{% endif %}
+        {% if member.birth_place %}<span>Born in {{ member.birth_place }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="profile-actions">
+    <a href="{{ url_for('views.index') }}#member-{{ member.id }}" class="btn btn-secondary">View on Tree</a>
+    <a href="{{ url_for('views.edit_member', member_id=member.id) }}" class="btn btn-secondary">Edit</a>
+    <form
+      method="post"
+      action="{{ url_for('views.delete_member', member_id=member.id) }}"
+      onsubmit="return confirm('Delete {{ member.full_name }} and all their photos and relationships?');"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-column">
+    <section class="card">
+      <h2>Biography</h2>
+      {% if member.bio %}
+        <p class="bio-text">{{ member.bio }}</p>
+      {% else %}
+        <p class="muted">No biography added yet.</p>
+      {% endif %}
+      <dl class="facts-list">
+        {% if member.birth_date %}
+          <div><dt>Born</dt><dd>{{ member.birth_date.strftime('%B %d, %Y') }}</dd></div>
+        {% endif %}
+        {% if member.death_date %}
+          <div><dt>Died</dt><dd>{{ member.death_date.strftime('%B %d, %Y') }}</dd></div>
+        {% endif %}
+        {% if member.birth_place %}
+          <div><dt>Birthplace</dt><dd>{{ member.birth_place }}</dd></div>
+        {% endif %}
+      </dl>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Family Relationships</h2>
+        <div class="quick-links">
+          <a href="{{ url_for('views.create_member', parent_id=member.id) }}" class="btn btn-ghost btn-xs">+ New Child</a>
+          <a href="{{ url_for('views.create_member', child_id=member.id) }}" class="btn btn-ghost btn-xs">+ New Parent</a>
+          <a href="{{ url_for('views.create_member', partner_id=member.id) }}" class="btn btn-ghost btn-xs">+ New Partner</a>
+        </div>
+      </div>
+
+      <div class="relation-group">
+        <h3>Parents</h3>
+        {% if parent_rels %}
+          <ul class="relation-list">
+            {% for rel in parent_rels %}
+              <li>
+                <a href="{{ url_for('views.member_detail', member_id=rel.from_member.id) }}">
+                  {{ rel.from_member.full_name }}
+                </a>
+                {% if rel.notes %}<span class="muted small">({{ rel.notes }})</span>{% endif %}
+                <form method="post" action="{{ url_for('views.delete_relationship', relationship_id=rel.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="redirect_member_id" value="{{ member.id }}">
+                  <button type="submit" class="btn-icon" title="Remove relationship">✕</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted small">None listed</p>
+        {% endif %}
+      </div>
+
+      <div class="relation-group">
+        <h3>Partners</h3>
+        {% if partner_rels %}
+          <ul class="relation-list">
+            {% for rel, partner in partner_rels %}
+              <li>
+                <a href="{{ url_for('views.member_detail', member_id=partner.id) }}">
+                  {{ partner.full_name }}
+                </a>
+                {% if rel.notes %}<span class="muted small">({{ rel.notes }})</span>{% endif %}
+                <form method="post" action="{{ url_for('views.delete_relationship', relationship_id=rel.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="redirect_member_id" value="{{ member.id }}">
+                  <button type="submit" class="btn-icon" title="Remove relationship">✕</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted small">None listed</p>
+        {% endif %}
+      </div>
+
+      <div class="relation-group">
+        <h3>Children</h3>
+        {% if child_rels %}
+          <ul class="relation-list">
+            {% for rel in child_rels %}
+              <li>
+                <a href="{{ url_for('views.member_detail', member_id=rel.to_member.id) }}">
+                  {{ rel.to_member.full_name }}
+                </a>
+                {% if rel.notes %}<span class="muted small">({{ rel.notes }})</span>{% endif %}
+                <form method="post" action="{{ url_for('views.delete_relationship', relationship_id=rel.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="redirect_member_id" value="{{ member.id }}">
+                  <button type="submit" class="btn-icon" title="Remove relationship">✕</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted small">None listed</p>
+        {% endif %}
+      </div>
+
+      {% if member.siblings %}
+        <div class="relation-group">
+          <h3>Siblings</h3>
+          <ul class="relation-list">
+            {% for sibling in member.siblings %}
+              <li>
+                <a href="{{ url_for('views.member_detail', member_id=sibling.id) }}">
+                  {{ sibling.full_name }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if other_members %}
+        <hr class="divider">
+        <h3>Link Existing Member</h3>
+        <form method="post" action="{{ url_for('views.add_member_relationship', member_id=member.id) }}" class="stack-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-row">
+            <select name="related_member_id" class="input" required aria-label="Select member">
+              <option value="">Choose a person...</option>
+              {% for other in other_members %}
+                <option value="{{ other.id }}">{{ other.full_name }}{% if other.lifespan %} ({{ other.lifespan }}){% endif %}</option>
+              {% endfor %}
+            </select>
+            <select name="role" class="input" required aria-label="Relationship role">
+              <option value="parent">is a parent of {{ member.first_name }}</option>
+              <option value="child">is a child of {{ member.first_name }}</option>
+              <option value="partner">is a partner of {{ member.first_name }}</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="text" name="notes" class="input" placeholder="Optional note (e.g., Married 1997, Adoptive)">
+            <button type="submit" class="btn btn-primary">Link</button>
+          </div>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="detail-column">
+    <section class="card">
+      <h2>Photos ({{ member.photos|length }})</h2>
+
+      <form
+        method="post"
+        action="{{ url_for('views.upload_photo', member_id=member.id) }}"
+        enctype="multipart/form-data"
+        class="upload-box"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-field">
+          <label for="photo">Add a photo</label>
+          <input type="file" id="photo" name="photo" accept="image/*" required class="input">
+        </div>
+        <div class="form-row">
+          <input type="text" name="caption" class="input" placeholder="Caption (optional)">
+          <input type="date" name="taken_date" class="input" aria-label="Date taken">
+        </div>
+        <div class="upload-actions">
+          <label class="checkbox-label">
+            <input type="checkbox" name="is_portrait"> Set as profile portrait
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">Upload Photo</button>
+        </div>
+      </form>
+
+      {% if member.photos %}
+        <div class="photo-grid">
+          {% for photo in member.photos %}
+            <figure class="photo-card">
+              <img src="{{ url_for('views.uploaded_file', filename=photo.filename) }}" alt="{{ photo.caption or member.full_name }}" loading="lazy">
+              <figcaption>
+                <div class="photo-caption">
+                  <span>{{ photo.caption or 'Untitled photo' }}</span>
+                  {% if photo.taken_date %}<span class="muted small">{{ photo.taken_date.isoformat() }}</span>{% endif %}
+                </div>
+                <div class="photo-actions">
+                  {% if photo.is_portrait %}
+                    <span class="badge">Portrait</span>
+                  {% else %}
+                    <form method="post" action="{{ url_for('views.make_photo_portrait', photo_id=photo.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-ghost btn-xs">Set Portrait</button>
+                    </form>
+                  {% endif %}
+                  <form
+                    method="post"
+                    action="{{ url_for('views.delete_photo', photo_id=photo.id) }}"
+                    onsubmit="return confirm('Delete this photo?');"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost btn-xs text-danger">Delete</button>
+                  </form>
+                </div>
+              </figcaption>
+            </figure>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted small">No photos uploaded yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

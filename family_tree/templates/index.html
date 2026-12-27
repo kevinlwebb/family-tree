@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Family Tree — Interactive View{% endblock %}
+{% block body_class %}tree-page{% endblock %}
+{% block main_class %}tree-workspace{% endblock %}
+
+{% block head %}
+  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js" defer></script>
+  <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js" defer></script>
+  <script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="tree-toolbar">
+  <div class="toolbar-group">
+    <input
+      type="search"
+      id="tree-search"
+      class="input input-sm"
+      placeholder="Find a member..."
+      aria-label="Find a family member"
+    >
+    <button type="button" id="btn-lineage" class="btn btn-secondary btn-sm" disabled title="Highlight ancestors and descendants of selected member">
+      Highlight Lineage
+    </button>
+    <button type="button" id="btn-layout" class="btn btn-secondary btn-sm" title="Switch layout orientation">
+      Layout: Top-Down
+    </button>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" id="btn-zoom-in" class="btn btn-ghost btn-sm" title="Zoom in">+</button>
+    <button type="button" id="btn-zoom-out" class="btn btn-ghost btn-sm" title="Zoom out">−</button>
+    <button type="button" id="btn-fit" class="btn btn-secondary btn-sm">Fit</button>
+    <button type="button" id="btn-export" class="btn btn-secondary btn-sm">Export PNG</button>
+  </div>
+</div>
+
+<div class="tree-stage">
+  {% if member_count == 0 %}
+    <div class="empty-state">
+      <h2>Your family tree is empty</h2>
+      <p>Add your first family member to start building the tree, or run <code>flask seed</code> to load a sample 3-generation family.</p>
+      <a href="{{ url_for('views.create_member') }}" class="btn btn-primary">+ Add First Member</a>
+    </div>
+  {% else %}
+    <div id="cy" class="tree-canvas" aria-label="Interactive family tree graph"></div>
+    <div class="tree-legend" aria-hidden="true">
+      <span class="legend-item"><span class="legend-line legend-parent"></span> Parent → Child</span>
+      <span class="legend-item"><span class="legend-line legend-partner"></span> Partner</span>
+    </div>
+  {% endif %}
+
+  <aside id="member-drawer" class="drawer hidden" aria-label="Selected member details">
+    <div class="drawer-header">
+      <h3>Member Details</h3>
+      <button type="button" id="drawer-close" class="btn btn-ghost btn-sm" aria-label="Close panel">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {% if member_count > 0 %}
+    <script src="{{ url_for('static', filename='js/tree.js') }}" defer></script>
+  {% endif %}
+{% endblock %}
