@@ -28,13 +28,20 @@
     return {
       name: "dagre",
       rankDir: direction,
-      nodeSep: 55,
-      rankSep: 95,
-      edgeSep: 20,
+      nodeSep: 75,
+      rankSep: 110,
+      edgeSep: 28,
       padding: 40,
       animate: true,
       animationDuration: 300,
     };
+  }
+
+  function runLayout(direction) {
+    if (!cy) return;
+    // Only use parent -> child edges for hierarchical ranking so partners stay on the same row.
+    const hierarchical = cy.elements('node, edge[relationship_type = "parent"]');
+    return hierarchical.layout(buildLayoutOptions(direction)).run();
   }
 
   function escapeHtml(text) {
@@ -255,8 +262,10 @@
           },
         },
       ],
-      layout: buildLayoutOptions(rankDir),
+      layout: { name: "preset" },
     });
+
+    runLayout(rankDir);
 
     cy.on("tap", "node", (evt) => {
       const node = evt.target;
@@ -304,7 +313,7 @@
     if (!cy) return;
     rankDir = rankDir === "TB" ? "LR" : "TB";
     btnLayout.textContent = rankDir === "TB" ? "Layout: Top-Down" : "Layout: Left-Right";
-    cy.layout(buildLayoutOptions(rankDir)).run();
+    runLayout(rankDir);
   });
 
   btnLineage.addEventListener("click", () => {

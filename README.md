@@ -2,6 +2,8 @@
 
 A modern, zero-config **Flask** starter template for building an interactive family tree web application. Designed to be cloned or used directly as a GitHub Template repository.
 
+![Interactive Family Tree](docs/screenshot.png)
+
 ## Features
 
 - **Interactive Graph Visualization** — Powered by [Cytoscape.js](https://js.cytoscape.org/) + Dagre, supporting multi-parent DAGs, partner/spouse edges, Top-Down & Left-Right layouts, live member search, ancestor/descendant lineage highlighting, a slide-over detail drawer, and PNG export.
